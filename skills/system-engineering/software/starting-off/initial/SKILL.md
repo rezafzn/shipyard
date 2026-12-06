@@ -1,5 +1,5 @@
 ---
-name: initial
+name: code-initial
 description: Start a new project from a Figma design with the shipyard workflow. Asks for the Figma link and any other missing inputs, then runs the initial build prompt. Use when the user wants to begin a new codebase from a Figma file.
 argument-hint: "[figma-url] [lite|full|professional]"
 disable-model-invocation: true

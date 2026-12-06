@@ -1,5 +1,5 @@
 ---
-name: handover
+name: code-handover
 description: Hand a codebase that follows the shipyard rules over to another coding agent, such as Claude Code, Codex, Gemini CLI, Cursor, Copilot or Antigravity. Checks that AGENTS.md is the single source of truth, adds the pointer file the target agent reads, transfers branch ownership, and prints a brief to paste into the target agent. Use when the user wants to switch agents or let another agent continue the work.
 argument-hint: "[target-agent]"
 disable-model-invocation: true

@@ -1,5 +1,5 @@
 ---
-name: frontend-review
+name: code-frontend
 description: Review front-end UI against mathematical and optical design contracts: 4px/8px spacing, concentric radii, type scale, OKLCH color, contrast, Fitts targets and motion physics. Use when the UI looks slightly off, when polishing a page or component, or when you want deterministic front-end quality instead of taste adjectives.
 argument-hint: "[path-or-glob] [focus: layout|type|optical|color|motion|full] [mode: review|apply]"
 ---
