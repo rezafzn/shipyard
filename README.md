@@ -1,7 +1,7 @@
 # shipyard
 
 <div align="center">
-  <img width="300px" src="docs/img/shipyard.png"/>
+  <img src="docs/img/shipyard.png"/>
 </div>
 
 
@@ -17,7 +17,7 @@ It works in Cursor, in Claude Code as a plugin with slash commands, and in any o
 ## Repository Structure
 
 <div align="center">
-  <img width="300px" src="docs/img/repo-structure.png"/>
+  <img src="docs/img/repo-structure.png"/>
 </div>
 
 ## Install this skill
