@@ -13,6 +13,13 @@ Prompts, a workflow and agent skills for building software with coding agents. A
 
 It works in Cursor, in Claude Code as a plugin with slash commands, and in any other coding agent that reads `SKILL.md` skills.
 
+
+## Repository Structure
+
+<div align="center">
+  <img width="300px" src="docs/img/repo-structure.png"/>
+</div>
+
 ## Install this skill
 
 Tell your agent one line:
