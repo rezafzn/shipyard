@@ -20,6 +20,13 @@ It works in Cursor, in Claude Code as a plugin with slash commands, and in any o
   <img src="docs/img/repo-structure.png"/>
 </div>
 
+Every leaf skill is one of two kinds:
+
+| Kind | What it does | Example |
+| --- | --- | --- |
+| Role skill | The agent acts as that role | `/ppc-cam` → PP&C Cost Account Manager |
+| To do skill | The agent carries out a named task | `/cons-mckinsey` → McKinsey-style high-leverage analysis |
+
 ## Install this skill
 
 Tell your agent one line:
@@ -28,7 +35,7 @@ Tell your agent one line:
 Install this skill: https://github.com/Astro-Reza/shipyard
 ```
 
-The agent should run the `install` skill: read [skills/install/SKILL.md](skills/install/SKILL.md) from your checkout, or `https://raw.githubusercontent.com/Astro-Reza/shipyard/main/skills/install/SKILL.md` if nothing is installed yet. Install copies each leaf skill by **skill name** (`initial`, `pr-review`, `winning-product`, …), verifies each `SKILL.md`, and points you to `/help`.
+The agent should run the `install` skill: read [skills/install/SKILL.md](skills/install/SKILL.md) from your checkout, or `https://raw.githubusercontent.com/Astro-Reza/shipyard/main/skills/install/SKILL.md` if nothing is installed yet. Install copies each leaf skill by **skill name** (`initial`, `pr-review`, `winning-product`, `ppc-cam`, …), verifies each `SKILL.md`, and points you to `/help`.
 
 | You use | After install, run |
 | --- | --- |
@@ -44,34 +51,73 @@ git clone --depth 1 https://github.com/Astro-Reza/shipyard.git /tmp/shipyard
 mkdir -p ~/.cursor/skills
 S=/tmp/shipyard/skills
 cp -R "$S/help" "$S/install" "$S/onboard" ~/.cursor/skills/
-cp -R "$S/starting-off/"* "$S/pr-reviews/"* "$S/product-designs/"* ~/.cursor/skills/
+cp -R "$S/ext/consult/"* ~/.cursor/skills/
+cp -R "$S/project-planning-and-control/ppc-cam" "$S/project-planning-and-control/ppc-techdata" ~/.cursor/skills/
+cp -R "$S/project-planning-and-control/product-designs/"* ~/.cursor/skills/
+cp -R "$S/system-engineering/software/starting-off/"* "$S/system-engineering/software/pr-reviews/"* ~/.cursor/skills/
+cp -R "$S/system-engineering/software/frontend-review" ~/.cursor/skills/
 ```
 
 Then type `/help` in Agent chat.
 
-Skills read prompts from the repository. Nested skills look three folders above their `SKILL.md`, then fall back to raw GitHub. Without skills, paste from [Use the prompts by hand](#use-the-prompts-by-hand).
+Skills read prompts from the repository. Nested skills look upward from their `SKILL.md`, then fall back to raw GitHub. Without skills, paste from [Use the prompts by hand](#use-the-prompts-by-hand).
 
 ## Skills
 
-| Skill | Claude Code command | Use it when | About |
-| --- | --- | --- | --- |
-| `initial` | `/shipyard:initial [figma-url] [lite\|full\|professional]` | You are starting a new project from a Figma design | Asks for the inputs you did not give (Figma link, PRD, stack, main directories, CI level, agents), then runs the initial build prompt |
-| `existing` | `/shipyard:existing [lite\|full\|professional] [focus area]` | You have a repository that does not follow these rules yet | Runs the existing code prompt: a read-only audit against the target CI level, a ranked plan, then changes after you approve |
-| `onboard` | `/shipyard:onboard [feature-folder or branch]` | An agent arrives in a codebase that follows these rules | Indexes the code with CodeGraph, maps every rule to what enforces it, runs every gate and reports what the agent owns. Changes nothing |
-| `handover` | `/shipyard:handover [target-agent]` | You want a different agent to continue the work | Checks the repository works for any agent, adds the file the target agent reads, moves branch ownership and prints a brief to paste into the target agent |
-| `pr-review` | `/shipyard:pr-review [pr-number \| setup]` | You want a pull request reviewed, or the review job added to CI | Runs the PR review step skill by hand, or sets up the review job in the pipeline |
-| `winning-product` | `/shipyard:winning-product [document] [continuity\|scaling\|usp\|intersection\|full]` | You need to decide which R&D idea, prototype or product line is worth scaling next | Turns a PRD, paper, deck or live product into a scored report: winning points, one USP, hard vs cosmetic interdisciplinary joins, and continuity/scaling grades you can reuse across projects |
-| `frontend-review` | `/shipyard:frontend-review [path] [layout\|type\|optical\|color\|motion\|full] [review\|apply]` | A page or component looks slightly off, or you want front-end polish that follows math instead of taste | Reviews UI against spacing, radius, type, OKLCH color, contrast, hit-target and motion contracts, then can apply approved fixes |
-| `install` | `/shipyard:install [repo-url] [cursor\|claude\|all] [global\|project\|full]` | You pasted a shipyard link or said install this skill | Installs leaf skills into Cursor or documents Claude Code plugin install, verifies, then routes to `help` |
-| `help` | `/shipyard:help` | You are not sure which skill to use | Lists the skills and recommends one for the current folder |
+Agents other than Claude Code call skills by the name in the **Skill** column. In Claude Code use `/shipyard:<skill>`. The PR review step skill also loads as `/shipyard:2d-pr-review`.
 
-Agents other than Claude Code call skills their own way, by the name in the first column. In Claude Code the PR review step skill also loads as `/shipyard:2d-pr-review`.
+### Meta
+
+| Skill | Kind | Claude Code command | Use it when | About |
+| --- | --- | --- | --- | --- |
+| `help` | To do | `/shipyard:help` | You are not sure which skill to use | Lists the skills and recommends one for the current folder |
+| `install` | To do | `/shipyard:install [repo-url] [cursor\|claude\|all] [global\|project\|full]` | You pasted a shipyard link or said install this skill | Installs leaf skills into Cursor or documents Claude Code plugin install, verifies, then routes to `help` |
+| `onboard` | To do | `/shipyard:onboard [feature-folder or branch]` | An agent arrives in a codebase that follows these rules | Indexes the code with CodeGraph, maps every rule to what enforces it, runs every gate and reports what the agent owns. Changes nothing |
+
+### External (`/ext`)
+
+Build attention, trust and interest, then lead and conversion. Leaf skills live under `skills/ext/`.
+
+| Skill | Kind | Claude Code command | Use it when | About |
+| --- | --- | --- | --- | --- |
+| `cons-mckinsey` | To do | `/shipyard:cons-mckinsey` | You need high-leverage analysis before acting | Applies 80/20, constraint and leverage rules so the agent focuses on the few moves that change the outcome |
+| `cons-sale` | To do | `/shipyard:cons-sale` | You need sales and demand-side strategy | Designs warm-lead systems: audience, short form → long form → lead form, and conversion path |
+
+Lead, production and social-admin role skills under `/ext` are planned; only the consult to-do skills above are in the repository today.
+
+### Project Planning & Control (`/PP&C`)
+
+Role skills for planning, cost control and product selection. Leaf skills live under `skills/project-planning-and-control/`.
+
+| Skill | Kind | Claude Code command | Use it when | About |
+| --- | --- | --- | --- | --- |
+| `ppc-cam` | Role | `/shipyard:ppc-cam` | You want the agent to act as a PP&C Cost Account Manager | Owns cost accounts, schedule health, margin and cash flags, and EVM-style weekly recaps |
+| `ppc-techdata` | Role | `/shipyard:ppc-techdata` | You want the agent to act as a PP&C Technical Data Manager | Owns technical baselines, CM/TDM work products, technical work directives to the CAM, and technical risk |
+| `winning-product` | Role | `/shipyard:winning-product [document] [continuity\|scaling\|usp\|intersection\|full]` | You need to decide which R&D idea, prototype or product line is worth scaling next | Turns a PRD, paper, deck or live product into a scored report: winning points, one USP, hard vs cosmetic interdisciplinary joins, and continuity/scaling grades |
+
+### System engineering (`/system-engineering`)
+
+#### Software
+
+To-do skills for gated software builds. Leaf skills and prompts live under `skills/system-engineering/software/`.
+
+| Skill | Kind | Claude Code command | Use it when | About |
+| --- | --- | --- | --- | --- |
+| `initial` | To do | `/shipyard:initial [figma-url] [lite\|full\|professional]` | You are starting a new project from a Figma design | Asks for the inputs you did not give, then runs the initial build prompt |
+| `existing` | To do | `/shipyard:existing [lite\|full\|professional] [focus area]` | You have a repository that does not follow these rules yet | Runs a read-only audit against the target CI level, a ranked plan, then changes after you approve |
+| `handover` | To do | `/shipyard:handover [target-agent]` | You want a different agent to continue the work | Checks the repository works for any agent, adds the file the target agent reads, moves branch ownership and prints a brief |
+| `pr-review` | To do | `/shipyard:pr-review [pr-number \| setup]` | You want a pull request reviewed, or the review job added to CI | Runs the PR review step skill by hand, or sets up the review job in the pipeline |
+| `frontend-review` | To do | `/shipyard:frontend-review [path] [layout\|type\|optical\|color\|motion\|full] [review\|apply]` | A page or component looks slightly off, or you want front-end polish that follows math instead of taste | Reviews UI against spacing, radius, type, OKLCH color, contrast, hit-target and motion contracts, then can apply approved fixes |
+
+#### Hardware
+
+Workflow for prototyping and manufacturing is TBA.
 
 ### Score a product before you scale it
 
-Use `winning-product` when you want an evidence-based product critique that raises throughput without lowering the bar: which claims hold, which discipline joins are real, and whether the work can continue or scale. That covers R&D portfolio picks, industrial prototypes, and contest submissions alike.
+Use `winning-product` when you want an evidence-based product critique that raises throughput without lowering the bar: which claims hold, which discipline joins are real, and whether the work can continue or scale.
 
-1. Install the toolkit (see [Install this skill](#install-this-skill)), or copy only `skills/product-designs/winning-product/` if you need that skill alone.
+1. Install the toolkit (see [Install this skill](#install-this-skill)), or copy only `skills/project-planning-and-control/product-designs/winning-product/` if you need that skill alone.
 2. Point the skill at a PRD, paper, deck, repo or live URL.
 3. Pass a focus if you only care about one cut: `usp`, `intersection`, `continuity`, `scaling`, or `full`.
 
@@ -83,7 +129,7 @@ Use `winning-product` when you want an evidence-based product critique that rais
 /shipyard:winning-product ./prd-or-report.pdf full
 ```
 
-The report names the winning points, states one falsifiable USP, writes the discipline join as `A × B → output`, and grades continuity and scaling so you can see what survives the next engineering cycle. Reference patterns in the skill come from Shell Eco-marathon telemetry work, Orbit-Link techno-economic simulation, and TAPAK Mars EVA planning. Your product does not need to match them.
+The report names the winning points, states one falsifiable USP, writes the discipline join as `A × B → output`, and grades continuity and scaling so you can see what survives the next engineering cycle.
 
 ### Review front-end math
 
@@ -99,13 +145,13 @@ Use `frontend-review` when a UI is valid but feels slightly off, or when you wan
 
 It returns a pass/fail scoreboard for concentric radii, the 4px/8px grid, type scale, OKLCH neutrals, contrast, Fitts targets and easing. Pass `apply` only after you approve the fixes.
 
-### Typical order
+### Typical software order
 
 1. `initial` creates the project and its `AGENTS.md`, including the rules map.
 2. Agents build features. `pr-review` judges each pull request.
 3. When you switch agents, the current agent runs `handover` and the new agent runs `onboard`.
 
-For a repository that already exists, start with `existing` instead of `initial`. The rest is the same. Run `winning-product` on the product documents when you need to choose what to build next, or before you commit a prototype to industrial-grade delivery.
+For a repository that already exists, start with `existing` instead of `initial`. The rest is the same. Run `winning-product` when you need to choose what to build next, or before you commit a prototype to industrial-grade delivery.
 
 ## Requirements
 
@@ -117,10 +163,16 @@ For a repository that already exists, start with `existing` instead of `initial`
 
 ## Workflow
 
-The full workflow, with the output of every step,
+The full software workflow, with the output of every step,
 
 <div align="center">
   <img width="300px" src="docs/img/shipyardLoop.png"/>
+</div>
+
+Systems engineering and project planning & control sit beside that loop:
+
+<div align="center">
+  <img src="docs/img/SEandPPC.png"/>
 </div>
 
 | Phase | Goal | Main outputs |
@@ -162,14 +214,14 @@ In the author's setup, Claude implements and the author reviews with Antigravity
 
 ### New project
 
-1. Paste [for-initial-build.md](prompts/for-initial-build.md) into your agent.
+1. Paste [prompt-code-initial.md](skills/system-engineering/software/prompt-code-initial.md) into your agent.
 2. Fill in the inputs: the Figma URL, the PRD if you have one, the stack, the two main directories, the CI level and the agents in use. You can leave the stack, the directories and the CI level for the agent to propose.
 3. Answer the open questions the agent asks after it reads the design.
 4. Approve the foundation proposal before anything is built.
 
 ### Existing repository
 
-1. Paste [for-existing-code.md](prompts/for-existing-code.md) into an agent working in that repository.
+1. Paste [prompt-code-existing.md](skills/system-engineering/software/prompt-code-existing.md) into an agent working in that repository.
 2. Fill in the target CI level, or leave it for the agent to propose.
 3. Review the audit table and the ranked change list.
 4. Approve the plan before any change is made.
@@ -178,13 +230,17 @@ In the author's setup, Claude implements and the author reviews with Antigravity
 
 | Path | Contents |
 | --- | --- |
-| [REZA-Agentic_Software_Development_Steps.md](REZA-Agentic_Software_Development_Steps.md) | The end-to-end workflow |
-| [prompts/for-initial-build.md](prompts/for-initial-build.md) | Prompt for a new project from Figma |
-| [prompts/for-existing-code.md](prompts/for-existing-code.md) | Prompt for auditing and improving an existing repository |
-| `skills/pr-reviews/` | `pr-review`, [2d-pr-review](skills/pr-reviews/2d-pr-review/SKILL.md) (templates for CI AI review) |
-| `skills/starting-off/` | `initial`, `existing`, `handover` |
-| `skills/product-designs/` | `winning-product`, `frontend-review` |
-| `skills/help/`, `skills/install/`, `skills/onboard/` | Meta skills: pick a command, install the toolkit, onboard in a gated repo |
+| [REZA-Agentic_Software_Development_Steps.md](REZA-Agentic_Software_Development_Steps.md) | The end-to-end software workflow |
+| `skills/help/`, `skills/install/`, `skills/onboard/` | Meta to-do skills: pick a command, install the toolkit, onboard in a gated repo |
+| `skills/ext/consult/` | External to-do skills: `cons-mckinsey`, `cons-sale` |
+| `skills/project-planning-and-control/` | PP&C role skills: `ppc-cam`, `ppc-techdata`, and `product-designs/winning-product` |
+| `skills/system-engineering/software/` | Software to-do skills, prompts and PR review templates |
+| `skills/system-engineering/software/prompt-code-initial.md` | Prompt for a new project from Figma |
+| `skills/system-engineering/software/prompt-code-existing.md` | Prompt for auditing and improving an existing repository |
+| `skills/system-engineering/software/starting-off/` | `initial`, `existing`, `handover` |
+| `skills/system-engineering/software/pr-reviews/` | `pr-review`, [2d-pr-review](skills/system-engineering/software/pr-reviews/2d-pr-review/SKILL.md) |
+| `skills/system-engineering/software/frontend-review/` | Mathematical front-end review |
+| `docs/img/` | Structure, SE/PP&C and workflow diagrams |
 | `.claude-plugin/` | Claude Code plugin manifest and marketplace file |
 | [AGENTS.md](AGENTS.md) | Rules for agents that edit this repository |
 
@@ -192,16 +248,21 @@ This repository holds only Markdown and templates. The gates it describes apply 
 
 ## Adding a skill
 
-Put each skill in a leaf folder named after the skill. Group leaf folders under a category when it helps scanning:
+Put each skill in a leaf folder named after the skill. Group leaf folders under the category tree:
 
-| Category | Example leaf |
-| --- | --- |
-| `skills/pr-reviews/` | `2d-pr-review` |
-| `skills/starting-off/` | `initial` |
-| `skills/product-designs/` | `frontend-review` |
-| `skills/` (no category) | `help`, `install`, `onboard` |
+| Category | Kind | Example leaf |
+| --- | --- | --- |
+| `skills/ext/consult/` | To do | `cons-mckinsey` |
+| `skills/project-planning-and-control/` | Role | `ppc-cam` |
+| `skills/project-planning-and-control/product-designs/` | Role | `winning-product` |
+| `skills/system-engineering/software/starting-off/` | To do | `initial` |
+| `skills/system-engineering/software/pr-reviews/` | To do | `2d-pr-review` |
+| `skills/system-engineering/software/` | To do | `frontend-review` |
+| `skills/` (no category) | To do | `help`, `install`, `onboard` |
 
-Step skills stay named `<step>-<skill-name>` inside the category that fits.
+- Role skills make the agent become that role.
+- To do skills make the agent carry out the instructed task.
+- Step skills stay named `<step>-<skill-name>` inside the category that fits.
 
 Start `SKILL.md` with frontmatter. `name` must match the folder name:
 

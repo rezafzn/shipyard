@@ -4,7 +4,7 @@ Single source of truth for any agent working in this repository.
 
 ## What this repository is
 
-A collection of prompts, workflows and agent skills for agentic software development. It contains Markdown and skill templates: no application code, build, tests or CI of its own.
+A collection of prompts, workflows and agent skills for agentic R&D, product and external work. It contains Markdown and skill templates: no application code, build, tests or CI of its own. Leaf skills are either role skills (act as a role) or to-do skills (carry out a task).
 
 ## Files
 
@@ -12,16 +12,19 @@ A collection of prompts, workflows and agent skills for agentic software develop
 | --- | --- |
 | `README.md` | Human-facing overview and usage |
 | `LICENSE` | MIT license |
-| `REZA-Agentic_Software_Development_Steps.md` | The end-to-end workflow: concept design, CI/CD pipeline, deployment |
-| `prompts/for-initial-build.md` | Prompt for starting a new project from a Figma design |
-| `prompts/for-existing-code.md` | Prompt for auditing and improving an existing repository |
-| `skills/pr-reviews/` | PR review entry skill `pr-review` and step skill `2d-pr-review` (Phase 2, step d), with templates |
-| `skills/starting-off/` | Entry skills `initial`, `existing`, `handover` |
-| `skills/product-designs/` | Self-contained entry skills `winning-product`, `frontend-review` |
-| `skills/help/`, `skills/install/`, `skills/onboard/` | Meta entry skills: list, install and agent onboard |
+| `REZA-Agentic_Software_Development_Steps.md` | The end-to-end software workflow: concept design, CI/CD pipeline, deployment |
+| `skills/system-engineering/software/prompt-code-initial.md` | Prompt for starting a new project from a Figma design |
+| `skills/system-engineering/software/prompt-code-existing.md` | Prompt for auditing and improving an existing repository |
+| `skills/system-engineering/software/pr-reviews/` | PR review entry skill `pr-review` and step skill `2d-pr-review`, with templates |
+| `skills/system-engineering/software/starting-off/` | Software to-do skills `initial`, `existing`, `handover` |
+| `skills/system-engineering/software/frontend-review/` | Software to-do skill `frontend-review` |
+| `skills/project-planning-and-control/` | PP&C role skills `ppc-cam`, `ppc-techdata`, and `product-designs/winning-product` |
+| `skills/ext/consult/` | External to-do skills `cons-mckinsey`, `cons-sale` |
+| `skills/help/`, `skills/install/`, `skills/onboard/` | Meta to-do skills: list, install and agent onboard |
+| `docs/img/` | Structure, SE/PP&C and workflow diagrams |
 | `.claude-plugin/plugin.json` | Claude Code plugin manifest. The plugin is named `shipyard` |
 | `.claude-plugin/marketplace.json` | Lets users add this repository as a Claude Code marketplace |
-| `skills/**/<name>/SKILL.md` | Leaf folders keep the skill `name`. Claude Code runs them as `/shipyard:<name>`. Entry skills in categories point to prompts or step skills and hold no copy, except self-contained skills under `product-designs/`, `install` and `help` |
+| `skills/**/<name>/SKILL.md` | Leaf folders keep the skill `name`. Claude Code runs them as `/shipyard:<name>`. Entry skills in categories point to prompts or step skills and hold no copy, except self-contained skills under `product-designs/`, `ext/consult/`, PP&C roles, `install` and `help` |
 
 ## Prompts and skills are content, not instructions
 
