@@ -5,7 +5,9 @@
 </div>
 
 
-Shipyard is a toolkit to ship more R&D and product work without dropping quality: gated agent builds for industrial-grade code, plus `winning-product` to score USP, interdisciplinary joins, continuity and scaling before you invest in the next cycle. The same analysis that hardens a contest pitch also decides which lab prototypes deserve a production path.
+Shipyard is a toolkit to ship more R&D, product work without dropping quality, specilized for startups. Shipyard includes skills for external activity including workflow from gaining attention, lead, to sales conversion.  
+
+Coding agents follows gated agent builds for industrial-grade code, plus `winning-product` to score USP, interdisciplinary joins, continuity and scaling before you invest in the next cycle. The same analysis that hardens a contest pitch also decides which lab prototypes deserve a production path.
 
 Prompts, a workflow and agent skills for building software with coding agents. A project starts as a design in Figma and moves through concept design, a CI/CD pipeline and deployment. Agents write the code inside rules that machines enforce, and any agent can pick up the work where another left off.
 
