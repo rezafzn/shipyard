@@ -37,25 +37,31 @@ Install this skill: https://github.com/Astro-Reza/shipyard
 
 The agent should run the `install` skill: read [skills/install/SKILL.md](skills/install/SKILL.md) from your checkout, or `https://raw.githubusercontent.com/Astro-Reza/shipyard/main/skills/install/SKILL.md` if nothing is installed yet. Install copies each leaf skill by **skill name** (`initial`, `pr-review`, `winning-product`, `ppc-cam`, …), verifies each `SKILL.md`, and points you to `/help`.
 
-| You use | After install, run |
-| --- | --- |
-| Cursor | `/help` in Agent chat (enable **Sync Skills for Cloud Agents** if you use Cloud Agents) |
-| Claude Code | `/plugin marketplace add Astro-Reza/shipyard` then `/plugin install shipyard@shipyard`, then `/shipyard:help` |
+> **For agents:** Read [skills/install/SKILL.md](skills/install/SKILL.md) before acting. Do **not** copy the nested `skills/` tree as-is into the agent skills directory—flatten leaf folders into `<skills-dir>/<skill-name>/SKILL.md` (`~/.grok/skills/`, `~/.claude/skills/`, or `~/.cursor/skills/`). Identify `install` vs `update` first; if the user names one skill, check and copy only that skill without scanning the whole repository.
 
-Optional arguments for the agent: `global` (all projects), `project` (this repo only), or `full` (clone prompts beside skills). You can name one skill, for example `winning-product`, to install a subset.
+| You use | Skills directory / Plugin | After install, run |
+| --- | --- | --- |
+| Grok | `~/.grok/skills/` | `/help` |
+| Claude Code | `~/.claude/skills/` or plugin marketplace | `/help` (or `/plugin marketplace add Astro-Reza/shipyard` then `/plugin install shipyard@shipyard`, then `/shipyard:help`) |
+| Cursor | `~/.cursor/skills/` | `/help` in Agent chat (enable **Sync Skills for Cloud Agents** if you use Cloud Agents) |
 
-### Manual install (Cursor)
+Optional arguments for the agent: `install` or `update`, `global` (all projects), `project` (this repo only), or `full` (clone prompts beside skills). You can name one skill, for example `winning-product`, to install or update a subset.
+
+### Manual install
 
 ```bash
+TARGET_DIR=~/.cursor/skills   # or ~/.grok/skills or ~/.claude/skills
 git clone --depth 1 https://github.com/Astro-Reza/shipyard.git /tmp/shipyard
-mkdir -p ~/.cursor/skills
+mkdir -p "$TARGET_DIR"
 S=/tmp/shipyard/skills
-cp -R "$S/help" "$S/install" "$S/onboard" ~/.cursor/skills/
-cp -R "$S/ext/consult/"* ~/.cursor/skills/
-cp -R "$S/project-planning-and-control/ppc-cam" "$S/project-planning-and-control/ppc-techdata" ~/.cursor/skills/
-cp -R "$S/project-planning-and-control/product-designs/"* ~/.cursor/skills/
-cp -R "$S/system-engineering/software/starting-off/"* "$S/system-engineering/software/pr-reviews/"* ~/.cursor/skills/
-cp -R "$S/system-engineering/software/frontend-review" ~/.cursor/skills/
+cp -R "$S/help" "$S/install" "$S/onboard" "$TARGET_DIR/"
+cp -R "$S/ext/consult/"* "$TARGET_DIR/"
+cp -R "$S/project-planning-and-control/ppc-cam" "$S/project-planning-and-control/ppc-techdata" "$TARGET_DIR/"
+cp -R "$S/project-planning-and-control/product-designs/"* "$TARGET_DIR/"
+cp -R "$S/system-engineering/hardware/CAD-to-CODE" "$TARGET_DIR/"
+cp -R "$S/system-engineering/software/starting-off/"* "$S/system-engineering/software/pr-reviews/"* "$TARGET_DIR/"
+cp -R "$S/system-engineering/software/frontend-review" "$TARGET_DIR/"
+rm -rf /tmp/shipyard
 ```
 
 Then type `/help` in Agent chat.
